@@ -32,6 +32,7 @@ artifacts/*
 !artifacts/MODEL_CARD_STAGE_B.md
 !artifacts/xgb_metrics.json
 !artifacts/xgb_stage_b.json
+!artifacts/eval_report.json
 
 # Node / Frontend
 frontend/node_modules/

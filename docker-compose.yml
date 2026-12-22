@@ -1,4 +1,107 @@
-# Placeholder docker-compose configuration for Path-Setu local stack.
-# TODO: Configure services (api, db/postgis, worker, frontend) during implementation.
+# Path-Setu reproducible local/demo & air-gapped-ready stack (Phase 5)
+# SIH 2026 PS 26027 | Team ViaNova
+#
+# Default stack (SQLite + FastAPI + React/Nginx):
+#   docker compose up --build
+#
+# Optional PostgreSQL/PostGIS parity service:
+#   docker compose --profile prod-db up --build
+#
+# Optional Redis + Celery worker/beat services:
+#   docker compose --profile celery up --build
 
-services: {}
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: path-setu-api
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      PATHSETU_DB_PATH: ${PATHSETU_DB_PATH:-/app/data/pathsetu.db}
+      CORRIDOR_DEFAULT: ${CORRIDOR_DEFAULT:-KVZ-NLR}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+    container_name: path-setu-frontend
+    ports:
+      - "${UI_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional PostgreSQL + PostGIS service for production DB parity
+  db:
+    profiles: ["prod-db"]
+    image: postgis/postgis:16-3.4
+    container_name: path-setu-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-path_setu}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pathsetu_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/00_schema_reference.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-path_setu}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Optional Redis broker + Celery worker (default local mode uses LOCAL_SYNC_FALLBACK)
+  redis:
+    profiles: ["celery"]
+    image: redis:7-alpine
+    container_name: path-setu-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  worker:
+    profiles: ["celery"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: path-setu-worker
+    command: ["sh", "-c", "python -c \"import celery\" && celery -A workers.tasks.celery_app worker --loglevel=info || (echo 'celery package not installed; install celery[redis] for worker profile (default mode uses LOCAL_SYNC_FALLBACK)' && exit 1)"]
+    environment:
+      PATHSETU_DB_PATH: ${PATHSETU_DB_PATH:-/app/data/pathsetu.db}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      CORRIDOR_DEFAULT: ${CORRIDOR_DEFAULT:-KVZ-NLR}
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  pathsetu_pgdata:

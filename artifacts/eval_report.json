@@ -1,0 +1,86 @@
+{
+  "corridor": "KVZ-NLR",
+  "headway_buffer_min": 15,
+  "generated_at_utc": "2026-12-22T09:34:01.209678+00:00",
+  "all_gates_passed": true,
+  "schema_enum_leakage": 0,
+  "schema_enum_sources_checked": {
+    "config_enum": 6,
+    "sample_defects": 10,
+    "historical_defects_csv": 2000,
+    "sqlite_defects_table": 10
+  },
+  "stage_a_bounds_ok": true,
+  "stage_a_cases_checked": 2012,
+  "stage_a_score_range": [
+    12,
+    100
+  ],
+  "cross_line_merges": 0,
+  "cross_line_blocks_checked": 40,
+  "headway_boundary_checks_passed": true,
+  "headway_boundary_details": {
+    "passed": 8,
+    "total": 8,
+    "strict_less_than_min": 15
+  },
+  "cascade_monotonic_ok": true,
+  "cascade_sample": {
+    "initial_delay_min": 45.0,
+    "total_minutes_without": 105.679,
+    "total_minutes_with": 30.4542,
+    "data_origin": "HEURISTIC_FALLBACK"
+  },
+  "iterations": 10,
+  "solver_used": "OR_TOOLS_CPSAT",
+  "latency_p50_ms": 20.6817,
+  "latency_p95_ms": 22.5987,
+  "latency_mean_ms": 20.5605,
+  "stage_avg_ms": {
+    "score_ms": 0.2056,
+    "cluster_ms": 11.0917,
+    "schedule_ms": 9.1003,
+    "verify_ms": 0.1066,
+    "cascade_ms": 0.0508
+  },
+  "total_harness_ms": 712.3397,
+  "stage_b_summary": {
+    "model_present": true,
+    "metrics_present": true,
+    "data_origin": "SYNTHETIC_SEEDED",
+    "model_version": "xgb-stage-b-v1.0",
+    "recall": 0.678899,
+    "precision": 0.637931,
+    "pr_auc": 0.721444,
+    "brier_score": 0.181158
+  },
+  "data_origin_summary": {
+    "VERIFIED_REAL": {
+      "sample_timetable_stops": 12,
+      "notes": "Public timetable fixture stops in sample_timetable.csv and local harness wall-clock timings."
+    },
+    "SYNTHETIC_SEEDED": {
+      "sample_defects": 10,
+      "historical_training_rows": 2000,
+      "stage_b_model_origin": "SYNTHETIC_SEEDED",
+      "notes": "Seeded synthetic defect records and XGBoost Stage B training/evaluation artifacts."
+    },
+    "HEURISTIC_FALLBACK": {
+      "components": [
+        "solver.greedy_fallback",
+        "solver.delay_cascade",
+        "workers.tasks (LOCAL_SYNC_FALLBACK)",
+        "workers.tasks.run_26week_strategic_roll"
+      ],
+      "notes": "Deterministic fallback scheduling, cascade attenuation constants, and sync local worker mode."
+    },
+    "UNVERIFIED_TARGET": {
+      "components": [
+        "Live CRIS TMS/SMMS/TDMS/COA APIs",
+        "Production 26-week divisional ROI claims",
+        "Air-gapped target-machine offline wheelhouse deployment"
+      ],
+      "notes": "Future integration targets; not validated against live railway production feeds."
+    }
+  }
+}
