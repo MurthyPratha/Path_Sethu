@@ -1,0 +1,3 @@
+id,source_dept,line_direction,km_post,asset_id,severity,asset_criticality,work_type,gmt_rate_per_week,age_days,tsr_kmph,description,data_origin
+DEF-BAD-001,TMS,UP,180.0,TRK-UP-180,A,MAINLINE,DEFECT_REPAIR,1.5,10,30,Legacy MAINLINE criticality must be rejected,SYNTHETIC_SEEDED
+DEF-BAD-002,TDMS,DN,195.5,OHE-DN-195,B,FREIGHT_CORRIDOR,RENEWAL,1.2,7,,Legacy FREIGHT_CORRIDOR criticality must be rejected,SYNTHETIC_SEEDED

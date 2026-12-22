@@ -1,0 +1,48 @@
+{
+  "model_version": "xgb-stage-b-v1.0",
+  "data_origin": "SYNTHETIC_SEEDED",
+  "trained_at": "2026-12-21T09:47:43.557432+00:00",
+  "seed": 42,
+  "threshold": 0.5,
+  "scale_pos_weight": 1.7344,
+  "total_rows": 2000,
+  "positive_rate": 0.3655,
+  "test_positive_rate": 0.363333,
+  "split_sizes": {
+    "train": 1400,
+    "val": 300,
+    "test": 300
+  },
+  "feature_columns": [
+    "gmt_rate_per_week",
+    "age_days",
+    "has_tsr",
+    "tsr_kmph_val",
+    "severity_ord",
+    "crit_rank",
+    "dept_TMS",
+    "dept_SMMS",
+    "dept_TDMS",
+    "wt_DEFECT_REPAIR",
+    "wt_RENEWAL",
+    "wt_MAJOR_OVERHAUL",
+    "wt_PREVENTIVE_CYCLE",
+    "dir_UP"
+  ],
+  "recall": 0.678899,
+  "precision": 0.637931,
+  "f1": 0.657778,
+  "roc_auc": 0.781594,
+  "pr_auc": 0.721444,
+  "brier_score": 0.181158,
+  "confusion_matrix": [
+    [
+      149,
+      42
+    ],
+    [
+      35,
+      74
+    ]
+  ]
+}

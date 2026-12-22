@@ -1,0 +1,11 @@
+id,source_dept,line_direction,km_post,asset_id,severity,asset_criticality,work_type,gmt_rate_per_week,age_days,tsr_kmph,description,data_origin
+DEF-001,TMS,UP,176.2,TRK-UP-176,A,A,DEFECT_REPAIR,1.8,14,30,Rail fracture weld flaw near KVZ yard,SYNTHETIC_SEEDED
+DEF-002,TMS,UP,184.5,TRK-UP-184,B,B,RENEWAL,1.5,21,45,Ballast shoulder deficiency,SYNTHETIC_SEEDED
+DEF-003,SMMS,UP,192.0,SIG-UP-192,A,C,DEFECT_REPAIR,1.2,9,,Intermittent track circuit drop,SYNTHETIC_SEEDED
+DEF-004,TDMS,UP,201.4,OHE-UP-201,B,D_SPL,PREVENTIVE_CYCLE,1.1,12,,Contact wire wear nearing threshold,SYNTHETIC_SEEDED
+DEF-005,TMS,DN,179.8,TRK-DN-179,C,D,PREVENTIVE_CYCLE,0.9,28,,Minor gauge slack on tangent track,SYNTHETIC_SEEDED
+DEF-006,SMMS,DN,188.3,SIG-DN-188,B,E,DEFECT_REPAIR,0.7,6,,Point machine detection relay drift,SYNTHETIC_SEEDED
+DEF-007,TDMS,DN,197.6,OHE-DN-197,A,A,MAJOR_OVERHAUL,1.9,18,50,Insulator flashover risk span 197,SYNTHETIC_SEEDED
+DEF-008,TMS,DN,208.1,TRK-DN-208,B,B,RENEWAL,1.4,15,60,Sleeper cracking cluster near SKM,SYNTHETIC_SEEDED
+DEF-009,SMMS,UP,214.7,SIG-UP-214,C,C,DEFECT_REPAIR,1.0,4,,Signal lamp driver voltage dip,SYNTHETIC_SEEDED
+DEF-010,TDMS,DN,221.3,OHE-DN-221,B,D_SPL,MAJOR_OVERHAUL,1.3,25,40,Dropper replacement required near NLR,SYNTHETIC_SEEDED

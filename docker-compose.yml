@@ -1,0 +1,4 @@
+# Placeholder docker-compose configuration for Path-Setu local stack.
+# TODO: Configure services (api, db/postgis, worker, frontend) during implementation.
+
+services: {}
