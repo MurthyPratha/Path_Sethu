@@ -14,7 +14,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: backend/Dockerfile
     container_name: path-setu-api
     environment:
       APP_ENV: ${APP_ENV:-production}
@@ -62,7 +62,7 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pathsetu_pgdata:/var/lib/postgresql/data
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/00_schema_reference.sql:ro
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/00_schema_reference.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-path_setu}"]
       interval: 10s
@@ -88,7 +88,7 @@ services:
     profiles: ["celery"]
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: backend/Dockerfile
     container_name: path-setu-worker
     command: ["sh", "-c", "python -c \"import celery\" && celery -A workers.tasks.celery_app worker --loglevel=info || (echo 'celery package not installed; install celery[redis] for worker profile (default mode uses LOCAL_SYNC_FALLBACK)' && exit 1)"]
     environment:

@@ -14,7 +14,7 @@ from ml.scorer import predict_stage_b, score_stage_a
 from ml.train_xgboost import train_stage_b
 from solver.cluster import cluster_defects
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 
 

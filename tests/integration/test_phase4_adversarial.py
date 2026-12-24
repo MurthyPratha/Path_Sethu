@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from api.main import app
 from config.corridor_rules import DataOrigin
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FIXTURES_DIR = REPO_ROOT / "data" / "sample_fixtures"
 
 

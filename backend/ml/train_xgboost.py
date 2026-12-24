@@ -31,7 +31,7 @@ from xgboost import XGBClassifier
 from config.corridor_rules import DataOrigin, merge_data_origins
 from ml.scorer import FEATURE_COLUMNS, build_feature_row
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_INPUT_PATH = REPO_ROOT / "data" / "processed" / "historical_defects_with_outcomes.csv"
 DEFAULT_MODEL_OUT = REPO_ROOT / "artifacts" / "xgb_stage_b.json"
 DEFAULT_METRICS_OUT = REPO_ROOT / "artifacts" / "xgb_metrics.json"

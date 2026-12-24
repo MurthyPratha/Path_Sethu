@@ -20,7 +20,7 @@ from config.corridor_rules import (
     WorkType,
 )
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_OUTPUT_PATH = REPO_ROOT / "data" / "processed" / "historical_defects_with_outcomes.csv"
 
 CSV_FIELDNAMES = (

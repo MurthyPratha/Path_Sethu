@@ -18,7 +18,7 @@ from db.session import init_db
 from ml.scorer import predict_stage_b, score_stage_a
 from solver.cluster import cluster_defects
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FIXTURES_DIR = REPO_ROOT / "data" / "sample_fixtures"
 SYNTHETIC_CSV = REPO_ROOT / "data" / "processed" / "historical_defects_with_outcomes.csv"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
@@ -198,7 +198,7 @@ def test_scenario_4_synthetic_adapter_and_stage_b_compatibility(
 ) -> None:
     """Scenario 4: Synthetic CSV passes Phase 1 adapter; predict_stage_b works on DB rows."""
     assert SYNTHETIC_CSV.is_file(), (
-        f"Missing synthetic dataset at {SYNTHETIC_CSV}; run ml/generate_synthetic.py first."
+        f"Missing synthetic dataset at {SYNTHETIC_CSV}; run backend/ml/generate_synthetic.py first."
     )
     syn_defects, syn_errors = ingest_defects_csv(SYNTHETIC_CSV)
     assert syn_errors == []

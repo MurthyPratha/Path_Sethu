@@ -29,7 +29,7 @@ from config.corridor_rules import (
 )
 from db.session import get_connection, init_db
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FIXTURES_DIR = REPO_ROOT / "data" / "sample_fixtures"
 
 

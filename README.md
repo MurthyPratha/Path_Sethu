@@ -16,7 +16,7 @@ From inside `path-setu/`:
 # Launch full stack (SQLite init + auto-seed if empty + FastAPI + React UI)
 python run_pathsetu.py
 
-# Verify all gates (pytest + benchmark_harness.py + frontend build check)
+# Verify all gates (pytest + benchmarks/benchmark_harness.py + frontend build check)
 python run_pathsetu.py --verify-only
 
 # Run API + DB only (no frontend process)
@@ -43,12 +43,12 @@ Optional flags on `run_pathsetu.py`: `--api-port 8000`, `--ui-port 5173`, `--wit
 
 | Parameter | Value | Source of Truth |
 | --- | --- | --- |
-| Default Corridor | `KVZ-NLR` (`KVZ`, `TTU`, `BTTR`, `SKM`, `NLR`, ~50 km) | `config/corridor_rules.py` |
-| Zone / Division | `SCR` / `GTL` | `config/corridor_rules.py` |
-| Track Directions | `UP`, `DN` (strictly partitioned; `0` cross-line merges) | `config/corridor_rules.py`, `solver/cluster.py` |
-| Asset Criticality Enum | `A`, `B`, `C`, `D_SPL`, `D`, `E` (rejects legacy `MAINLINE`/`FREIGHT_CORRIDOR`/`BRANCH`) | `config/corridor_rules.py`, `db/schema.sql` |
-| Headway Safety Rule | Strict `< 15` min conflict (`gap == 15` permitted) | `config/corridor_rules.py`, `solver/greedy_fallback.py` |
-| Worker Execution Mode | `LOCAL_SYNC_FALLBACK` unless Redis + Celery verified | `workers/tasks.py`, `run_pathsetu.py` |
+| Default Corridor | `KVZ-NLR` (`KVZ`, `TTU`, `BTTR`, `SKM`, `NLR`, ~50 km) | `backend/config/corridor_rules.py` |
+| Zone / Division | `SCR` / `GTL` | `backend/config/corridor_rules.py` |
+| Track Directions | `UP`, `DN` (strictly partitioned; `0` cross-line merges) | `backend/config/corridor_rules.py`, `backend/solver/cluster.py` |
+| Asset Criticality Enum | `A`, `B`, `C`, `D_SPL`, `D`, `E` (rejects legacy `MAINLINE`/`FREIGHT_CORRIDOR`/`BRANCH`) | `backend/config/corridor_rules.py`, `backend/db/schema.sql` |
+| Headway Safety Rule | Strict `< 15` min conflict (`gap == 15` permitted) | `backend/config/corridor_rules.py`, `backend/solver/greedy_fallback.py` |
+| Worker Execution Mode | `LOCAL_SYNC_FALLBACK` unless Redis + Celery verified | `backend/workers/tasks.py`, `run_pathsetu.py` |
 
 ---
 
@@ -77,16 +77,18 @@ Optional flags on `run_pathsetu.py`: `--api-port 8000`, `--ui-port 5173`, `--wit
 
 ```powershell
 # 1. Generate deterministic benchmark report -> artifacts/eval_report.json
-python tests/benchmark_harness.py
+python tests/benchmarks/benchmark_harness.py
 
-# 2. Run full verification test suite
+# 2. Run full verification test suite (reads pytest.ini)
 pytest -v
 
 # 3. Regenerate synthetic dataset & retrain Stage B XGBoost (`SYNTHETIC_SEEDED`)
 #    -> data/processed/historical_defects_with_outcomes.csv
 #    -> artifacts/xgb_stage_b.json, artifacts/xgb_metrics.json, artifacts/MODEL_CARD_STAGE_B.md
+cd backend
 python -m ml.generate_synthetic --rows 2000 --seed 42
 python -m ml.train_xgboost --seed 42
+cd ..
 
 # 4. Build production React bundle -> frontend/dist/
 cd frontend
@@ -104,7 +106,7 @@ npm run build
 
 ## Docker & Air-Gapped Packaging
 
-See [docker-compose.yml](docker-compose.yml), [Dockerfile](Dockerfile), [frontend/Dockerfile](frontend/Dockerfile), and [.env.example](.env.example):
+See [docker-compose.yml](docker-compose.yml), [backend/Dockerfile](backend/Dockerfile), [frontend/Dockerfile](frontend/Dockerfile), and [.env.example](.env.example):
 
 ```powershell
 # Default stack (SQLite + FastAPI + React/Nginx)
@@ -117,7 +119,7 @@ docker compose --profile prod-db up --build
 docker compose --profile celery up --build
 ```
 
-For air-gapped target hosts, pre-populate `./wheelhouse` and uncomment `--no-index --find-links=/app/wheelhouse` inside [Dockerfile](Dockerfile). Note: live target-machine wheelhouse deployment is tagged `UNVERIFIED_TARGET` until run on the offline host.
+For air-gapped target hosts, pre-populate `./wheelhouse` and uncomment `--no-index --find-links=/app/wheelhouse` inside [backend/Dockerfile](backend/Dockerfile). Note: live target-machine wheelhouse deployment is tagged `UNVERIFIED_TARGET` until run on the offline host.
 
 ---
 
@@ -134,20 +136,33 @@ Path-Setu is strictly an **advisory co-pilot**—it never dispatches track block
 
 ```text
 path-setu/
-├── run_pathsetu.py     # Single-file launcher & verifier (Phase 5)
-├── Dockerfile          # Backend image (air-gapped wheelhouse notes)
-├── docker-compose.yml  # API, Nginx frontend, optional PostGIS & Redis/Celery profiles
-├── .env.example        # Documented environment variables
-├── config/             # Single-source-of-truth enums, weights, headway & corridor rules
-├── adapters/           # TMS/SMMS/TDMS defect and timetable CSV/JSON ingestion adapters
-├── db/                 # SQLite dev DDL (Postgres/PostGIS notes) and session helpers
-├── data/               # Raw, processed synthetic CSV, and KVZ-NLR sample fixtures
-├── ml/                 # Seeded synthetic generator, XGBoost trainer, Stage A/B scorer
-├── solver/             # UP/DN DBSCAN clustering, CP-SAT scheduler, greedy fallback, delay cascade
-├── api/                # FastAPI backend service
-├── workers/            # Celery-optional tactical/strategic rolling tasks (LOCAL_SYNC_FALLBACK)
-├── frontend/           # Vite + React UI (+ Dockerfile & nginx.conf)
-├── tests/              # Phase 1-4 test suite + Phase 5 benchmark_harness.py
-├── artifacts/          # xgb_stage_b.json, xgb_metrics.json, MODEL_CARD_STAGE_B.md, eval_report.json
-└── docs/               # PROVENANCE_AND_LIMITS.md truth ledger
+├── README.md                  # Project overview, quickstart & folder guide
+├── run_pathsetu.py            # Single-command launcher & verifier (API + UI + checks)
+├── docker-compose.yml         # API, Nginx frontend, optional PostGIS & Redis/Celery profiles
+├── pytest.ini                 # Pytest config (adds backend/ to pythonpath)
+├── .env.example               # Documented environment variables
+│
+├── backend/                   # All Python server, ML, solver & database code
+│   ├── Dockerfile             # Backend container image (air-gapped wheelhouse notes)
+│   ├── requirements.txt       # Python dependencies
+│   ├── config/                # Single-source-of-truth enums, weights, headway & corridor rules
+│   ├── api/                   # FastAPI HTTP endpoints & Pydantic schemas
+│   ├── adapters/              # TMS/SMMS/TDMS defect and timetable CSV/JSON ingestion
+│   ├── db/                    # SQLite dev schema (Postgres/PostGIS notes) & session helpers
+│   ├── ml/                    # Synthetic generator, XGBoost trainer, Stage A/B scorer
+│   ├── solver/                # UP/DN DBSCAN clustering, CP-SAT scheduler, greedy fallback, delay cascade
+│   └── workers/               # Celery-optional tactical/strategic rolling tasks (LOCAL_SYNC_FALLBACK)
+│
+├── frontend/                  # Vite + React dashboard (+ Dockerfile & nginx.conf)
+│   └── src/
+│       ├── api/               # Backend API client
+│       └── components/        # Map, Gantt timeline, explainability, review modal & audit table
+│
+├── data/                      # Local SQLite DB, raw, processed CSV & KVZ-NLR sample fixtures
+├── artifacts/                 # Trained model, metrics, model card & benchmark eval_report.json
+├── tests/                     # Automated test suite & benchmark harness
+│   ├── unit/                  # Unit & regression tests
+│   ├── integration/           # End-to-end API, Phase 1-2 integration & adversarial tests
+│   └── benchmarks/            # benchmark_harness.py (latency & safety gates)
+└── docs/                      # PROVENANCE_AND_LIMITS.md truth ledger
 ```

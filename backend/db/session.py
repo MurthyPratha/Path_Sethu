@@ -10,7 +10,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_DB_PATH = REPO_ROOT / "data" / "pathsetu.db"
 SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"
 

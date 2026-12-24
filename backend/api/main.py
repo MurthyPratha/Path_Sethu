@@ -53,7 +53,7 @@ from solver.delay_cascade import simulate_delay_cascade
 from solver.greedy_fallback import verify_plans
 from workers.tasks import CELERY_AVAILABLE, run_26week_strategic_roll
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_STAGE_B_MODEL = REPO_ROOT / "artifacts" / "xgb_stage_b.json"
 
 

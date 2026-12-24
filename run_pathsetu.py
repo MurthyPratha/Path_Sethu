@@ -2,9 +2,9 @@
 
 SIH 2026 PS 26027 | Team ViaNova
 
-Launches the existing modular repository (`config/`, `db/`, `adapters/`, `ml/`,
-`solver/`, `api/`, `workers/`, `frontend/`) from one command without merging
-source modules into a monolith.
+Launches the existing modular repository (`backend/`, `frontend/`, `data/`,
+`artifacts/`, `tests/`) from one command without merging source modules into a
+monolith.
 
 Examples:
     python run_pathsetu.py                  # Full stack (API + UI)
@@ -34,10 +34,20 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+BACKEND_DIR = REPO_ROOT / "backend"
+for _path in (BACKEND_DIR, REPO_ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
-REQUIRED_DIRS = ("config", "db", "adapters", "ml", "solver", "api", "frontend")
+REQUIRED_DIRS = (
+    "backend/config",
+    "backend/db",
+    "backend/adapters",
+    "backend/ml",
+    "backend/solver",
+    "backend/api",
+    "frontend",
+)
 DEFAULT_API_PORT = 8000
 DEFAULT_UI_PORT = 5173
 HEALTH_TIMEOUT_S = 30.0
@@ -249,11 +259,11 @@ def _ensure_artifacts(run_bench: bool = False) -> dict[str, Any]:
         _log(
             "Note: artifacts/xgb_stage_b.json not found. API will run Stage A scoring "
             "and return status='MODEL_MISSING' for Stage B until trained via "
-            "`python -m ml.train_xgboost --seed 42`."
+            "`python -m ml.train_xgboost --seed 42` (from backend/)."
         )
     if run_bench or not status["eval_report_present"]:
         _log("Running deterministic benchmark harness -> artifacts/eval_report.json ...")
-        from tests.benchmark_harness import run_benchmark
+        from tests.benchmarks.benchmark_harness import run_benchmark
 
         report = run_benchmark(output_path=EVAL_REPORT)
         status["bench_ran"] = True
@@ -357,7 +367,7 @@ def _run_verify_only() -> int:
 
     checks: list[tuple[str, list[str], Path]] = [
         ("pytest", [sys.executable, "-m", "pytest", "-v"], REPO_ROOT),
-        ("benchmark_harness", [sys.executable, str(REPO_ROOT / "tests" / "benchmark_harness.py")], REPO_ROOT),
+        ("benchmark_harness", [sys.executable, str(REPO_ROOT / "tests" / "benchmarks" / "benchmark_harness.py")], REPO_ROOT),
         ("frontend_build", [npm_bin, "run", "build"], frontend_dir),
     ]
 
@@ -406,6 +416,10 @@ def _run_stack(args: argparse.Namespace) -> int:
     )
 
     api_env = os.environ.copy()
+    existing_py_path = api_env.get("PYTHONPATH", "")
+    api_env["PYTHONPATH"] = (
+        f"{BACKEND_DIR}{os.pathsep}{existing_py_path}" if existing_py_path else str(BACKEND_DIR)
+    )
     api_url = f"http://127.0.0.1:{args.api_port}"
     health_url = f"{api_url}/health"
     api_cmd = [
@@ -413,6 +427,8 @@ def _run_stack(args: argparse.Namespace) -> int:
         "-m",
         "uvicorn",
         "api.main:app",
+        "--app-dir",
+        str(BACKEND_DIR),
         "--host",
         "127.0.0.1",
         "--port",
@@ -481,7 +497,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--with-bench",
         action="store_true",
-        help="Force-run tests/benchmark_harness.py on startup to refresh artifacts/eval_report.json",
+        help="Force-run tests/benchmarks/benchmark_harness.py on startup to refresh artifacts/eval_report.json",
     )
     parser.add_argument(
         "--seed-if-missing",

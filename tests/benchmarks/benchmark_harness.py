@@ -5,8 +5,8 @@ real wall-clock latency measurements (`p50`/`p95`), and explicit data-origin
 provenance accounting. Exits 0 iff all gates pass; exits 1 otherwise.
 
 Usage:
-    python tests/benchmark_harness.py
-    python tests/benchmark_harness.py --iterations 15 --output artifacts/eval_report.json
+    python tests/benchmarks/benchmark_harness.py
+    python tests/benchmarks/benchmark_harness.py --iterations 15 --output artifacts/eval_report.json
 """
 
 from __future__ import annotations
@@ -22,9 +22,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+BACKEND_DIR = REPO_ROOT / "backend"
+for _path in (BACKEND_DIR, REPO_ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 from adapters.defects_adapter import ingest_defects_csv
 from adapters.timetable_adapter import ingest_timetable_csv
