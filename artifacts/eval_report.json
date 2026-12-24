@@ -1,7 +1,7 @@
 {
   "corridor": "KVZ-NLR",
   "headway_buffer_min": 15,
-  "generated_at_utc": "2026-12-22T09:34:01.209678+00:00",
+  "generated_at_utc": "2026-12-24T08:58:41.841379+00:00",
   "all_gates_passed": true,
   "schema_enum_leakage": 0,
   "schema_enum_sources_checked": {
@@ -33,17 +33,17 @@
   },
   "iterations": 10,
   "solver_used": "OR_TOOLS_CPSAT",
-  "latency_p50_ms": 20.6817,
-  "latency_p95_ms": 22.5987,
-  "latency_mean_ms": 20.5605,
+  "latency_p50_ms": 14.5026,
+  "latency_p95_ms": 15.9244,
+  "latency_mean_ms": 14.6606,
   "stage_avg_ms": {
-    "score_ms": 0.2056,
-    "cluster_ms": 11.0917,
-    "schedule_ms": 9.1003,
-    "verify_ms": 0.1066,
-    "cascade_ms": 0.0508
+    "score_ms": 0.1572,
+    "cluster_ms": 7.8512,
+    "schedule_ms": 6.5237,
+    "verify_ms": 0.0808,
+    "cascade_ms": 0.0409
   },
-  "total_harness_ms": 712.3397,
+  "total_harness_ms": 525.7166,
   "stage_b_summary": {
     "model_present": true,
     "metrics_present": true,
