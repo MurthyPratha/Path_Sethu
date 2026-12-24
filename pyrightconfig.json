@@ -1,0 +1,11 @@
+{
+  "include": [
+    "backend",
+    "tests",
+    "run_pathsetu.py"
+  ],
+  "extraPaths": [
+    "backend",
+    "."
+  ]
+}

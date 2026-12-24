@@ -214,14 +214,16 @@ def _probe_worker_mode() -> dict[str, Any]:
 
 def _init_and_seed_db(seed_if_missing: bool = True) -> dict[str, Any]:
     """Initialize SQLite schema idempotently and seed sample fixtures when empty."""
-    from adapters.defects_adapter import ingest_defects_csv, save_defects
-    from adapters.timetable_adapter import ingest_timetable_csv, save_timetable
-    from db.session import get_connection, init_db, resolve_db_path
+    from backend.adapters.defects_adapter import ingest_defects_csv, save_defects
+    from backend.adapters.timetable_adapter import ingest_timetable_csv, save_timetable
+    from backend.db.session import get_connection, init_db, resolve_db_path
 
     conn = init_db(get_connection())
     try:
-        defects_count = int(conn.execute("SELECT COUNT(*) FROM defects").fetchone()[0])
-        schedule_count = int(conn.execute("SELECT COUNT(*) FROM train_schedule").fetchone()[0])
+        defects_row = conn.execute("SELECT COUNT(*) FROM defects").fetchone()
+        schedule_row = conn.execute("SELECT COUNT(*) FROM train_schedule").fetchone()
+        defects_count = int(defects_row[0]) if defects_row is not None else 0
+        schedule_count = int(schedule_row[0]) if schedule_row is not None else 0
         seeded = False
 
         if seed_if_missing and (defects_count == 0 or schedule_count == 0):
